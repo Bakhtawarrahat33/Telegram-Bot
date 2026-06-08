@@ -8,8 +8,6 @@ logger = get_logger(__name__)
 
 SOURCE_NAME = "Blockworks"
 BASE_URL = "https://blockworks.co/news"
-MAX_ARTICLES = 40
-
 # Headers include a realistic User-Agent and other typical browser headers
 HEADERS = {
     "User-Agent": (
@@ -51,9 +49,6 @@ def scrape() -> list[dict]:
             skip_patterns = ['example.com', '/tag/', '/author/', '/category/', '/page/', '#']
             if any(p in full_url for p in skip_patterns):
                 continue
-
-            if len(articles) >= MAX_ARTICLES:
-                break
 
             article = _scrape_article(full_url)
             if article:

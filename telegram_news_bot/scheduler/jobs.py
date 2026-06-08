@@ -63,8 +63,6 @@ def run_pipeline() -> None:
                     cleaned = clean_article(article)
                     cleaned["source_id"] = source_id
                     cleaned.pop("source_name", None)
-                    # Strip columns not yet in Supabase (remove after migration)
-                    cleaned.pop("published_at", None)
 
                     category_id = classify(cleaned.get("content", ""))
                     cleaned["category_id"] = category_id

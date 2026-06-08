@@ -19,7 +19,7 @@ TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN")
 
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
 OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY")
-GROK_API_KEY = os.getenv("GROK_API_KEY")
+GROQ_API_KEY = os.getenv("GROQ_API_KEY")
 DISABLE_REPHRASE = bool(os.getenv("DISABLE_REPHRASE"))
 
 # Optional proxy for Telegram API (e.g. http://127.0.0.1:8080 or socks5://127.0.0.1:1080)

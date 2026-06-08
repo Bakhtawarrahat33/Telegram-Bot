@@ -76,7 +76,7 @@ CREATE INDEX IF NOT EXISTS idx_logs_channel_id ON logs(channel_id);
 CREATE INDEX IF NOT EXISTS idx_logs_posted_at ON logs(posted_at);
 CREATE INDEX IF NOT EXISTS idx_logs_status ON logs(status);
 
--- Seed categories
+-- Seed categories (keywords are synced via scripts/sync_keywords.py)
 INSERT INTO categories (name) VALUES
     ('World News'),
     ('Politics'),
@@ -85,98 +85,6 @@ INSERT INTO categories (name) VALUES
     ('Health'),
     ('Uncategorized')
 ON CONFLICT (name) DO NOTHING;
-
--- Seed keywords
-DO $$
-DECLARE
-    world_id INT;
-    politics_id INT;
-    tech_id INT;
-    business_id INT;
-    health_id INT;
-BEGIN
-    SELECT id INTO world_id FROM categories WHERE name = 'World News';
-    SELECT id INTO politics_id FROM categories WHERE name = 'Politics';
-    SELECT id INTO tech_id FROM categories WHERE name = 'Technology';
-    SELECT id INTO business_id FROM categories WHERE name = 'Business';
-    SELECT id INTO health_id FROM categories WHERE name = 'Health';
-
-    INSERT INTO keywords (word, category_id) VALUES
-        ('war', world_id),
-        ('conflict', world_id),
-        ('international', world_id),
-        ('united nations', world_id),
-        ('global', world_id),
-        ('foreign', world_id),
-        ('diplomacy', world_id),
-        ('sanctions', world_id),
-        ('treaty', world_id),
-        ('nato', world_id),
-        ('ambassador', world_id),
-        ('embassy', world_id),
-        ('refugee', world_id),
-        ('humanitarian', world_id),
-        ('summit', world_id),
-        ('military', world_id),
-        ('defense', world_id),
-        ('terrorism', world_id),
-        ('alliance', world_id),
-        ('border', world_id),
-        ('migration', world_id),
-        ('climate', world_id),
-        ('world bank', world_id),
-        ('imf', world_id),
-        ('un', world_id),
-        ('election', politics_id),
-        ('government', politics_id),
-        ('president', politics_id),
-        ('parliament', politics_id),
-        ('policy', politics_id),
-        ('minister', politics_id),
-        ('prime minister', politics_id),
-        ('senate', politics_id),
-        ('congress', politics_id),
-        ('legislation', politics_id),
-        ('vote', politics_id),
-        ('campaign', politics_id),
-        ('democratic', politics_id),
-        ('republican', politics_id),
-        ('bill', politics_id),
-        ('senator', politics_id),
-        ('governor', politics_id),
-        ('cabinet', politics_id),
-        ('chancellor', politics_id),
-        ('constitution', politics_id),
-        ('amendment', politics_id),
-        ('judiciary', politics_id),
-        ('supreme court', politics_id),
-        ('regulation', politics_id),
-        ('lawmaker', politics_id),
-        ('ballot', politics_id),
-        ('candidate', politics_id),
-        ('ai', tech_id),
-        ('artificial intelligence', tech_id),
-        ('software', tech_id),
-        ('tech', tech_id),
-        ('apple', tech_id),
-        ('google', tech_id),
-        ('microsoft', tech_id),
-        ('economy', business_id),
-        ('market', business_id),
-        ('stock', business_id),
-        ('inflation', business_id),
-        ('gdp', business_id),
-        ('trade', business_id),
-        ('company', business_id),
-        ('health', health_id),
-        ('hospital', health_id),
-        ('disease', health_id),
-        ('vaccine', health_id),
-        ('who', health_id),
-        ('pandemic', health_id),
-        ('medicine', health_id)
-    ON CONFLICT (word, category_id) DO NOTHING;
-END $$;
 
 -- Seed sources
 INSERT INTO sources (name, url) VALUES

@@ -9,8 +9,6 @@ log = get_logger(__name__)
 
 SOURCE_NAME = "CNBC"
 BASE_URL = "https://www.cnbc.com/business/"
-MAX_ARTICLES = 20
-
 HEADERS = {
     "User-Agent": (
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
@@ -56,9 +54,6 @@ def scrape() -> list[dict]:
             ]
             if any(p in href for p in skip_patterns):
                 continue
-
-            if len(articles) >= MAX_ARTICLES:
-                break
 
             article = _scrape_article(href)
             if article:

@@ -196,23 +196,13 @@ def get_posting_stats() -> Dict[str, int]:
 
     failed_today = 0
     result = _execute(
-        supabase.table("logs")
-        .select("article_id")
+        supabase.table("articles")
+        .select("id")
         .eq("status", "failed")
-        .gte("posted_at", today_start)
         .execute
     )
     if result and result.data:
-        failed_ids = list(set(row["article_id"] for row in result.data))
-        if failed_ids:
-            art = _execute(
-                supabase.table("articles")
-                .select("id", count="exact")
-                .in_("id", failed_ids)
-                .eq("status", "failed")
-                .execute
-            )
-            failed_today = art.count if art else 0
+        failed_today = len(result.data)
 
     result = _execute(
         supabase.table("sources")
@@ -253,7 +243,7 @@ def get_posting_history(limit: int | None = None) -> List[Dict[str, Any]]:
 
 def get_all_categories_with_keywords() -> List[Dict[str, Any]]:
     result = _execute(
-        supabase.table("categories").select("*, keywords(word)").execute
+        supabase.table("categories").select("*, keywords(id, word)").execute
     )
     return result.data if result else []
 
@@ -268,6 +258,10 @@ def toggle_channel_active(channel_id: int, is_active: bool) -> bool:
         supabase.table("channels").update({"is_active": is_active}).eq("id", channel_id).execute
     )
     return bool(result)
+
+def deactivate_channel(channel_id: int) -> bool:
+    """Set channel is_active=False when bot is blocked/kicked."""
+    return toggle_channel_active(channel_id, False)
 
 def get_all_sources() -> List[Dict[str, Any]]:
     result = _execute(supabase.table("sources").select("*").order("name").execute)

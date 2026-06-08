@@ -8,6 +8,7 @@ from telegram_news_bot.database.client import supabase
 from telegram_news_bot.scheduler.jobs import start_scheduler, stop_scheduler, run_pipeline
 from telegram_news_bot.utils.config import TELEGRAM_BOT_TOKEN, TELEGRAM_PROXY
 import uvicorn
+from uvicorn import Config, Server
 
 log = get_logger("run")
 _streamlit_proc = None
@@ -39,7 +40,8 @@ def handle_shutdown(sig, frame):
 
 def run_api():
     from telegram_news_bot.api.main import app
-    uvicorn.run(app, host="0.0.0.0", port=8000, log_level="warning")
+    config = Config(app, host="0.0.0.0", port=8000, log_level="warning")
+    Server(config).run()
 
 
 def check_telegram_connectivity() -> bool:

@@ -7,10 +7,8 @@ from ..services.cleaner import extract_published_at
 log = get_logger(__name__)
 
 BASE_URL = "https://cointelegraph.com"
-MAX_ARTICLES = 40
 
-
-def fetch_content(url: str, headers: dict) -> str:
+def fetch_content(url: str, headers: dict) -> tuple[str, BeautifulSoup | None]:
     try:
         res = requests.get(url, headers=headers, timeout=30)
         soup = BeautifulSoup(res.text, "lxml")
@@ -28,13 +26,13 @@ def fetch_content(url: str, headers: dict) -> str:
             if paragraphs:
                 text = " ".join(p.get_text(strip=True) for p in paragraphs[:10])
                 if len(text) > 100:
-                    return text[:2000]
+                    return text[:2000], soup
         # Last fallback: all p tags
         all_p = soup.find_all("p")
-        return " ".join(p.get_text(strip=True) for p in all_p[:10])[:2000]
+        return " ".join(p.get_text(strip=True) for p in all_p[:10])[:2000], soup
     except Exception as e:
         log.error(f"Content fetch failed for {url}: {e}")
-        return ""
+        return "", None
 
 
 def scrape() -> list[dict]:
@@ -69,9 +67,6 @@ def scrape() -> list[dict]:
         log.info(f"CoinTelegraph: found {len(links)} raw links")
 
         for tag in links:
-            if len(articles) >= MAX_ARTICLES:
-                break
-
             href = tag.get("href", "")
             if not href:
                 continue
@@ -106,20 +101,12 @@ def scrape() -> list[dict]:
             if not title or len(title) < 10:
                 continue
 
-            # Fetch article content
-            content = fetch_content(href, headers)
+            # Fetch article content and extract date from same response
+            content, article_soup = fetch_content(href, headers)
             if len(content) < 50:
                 continue
 
-            # Extract published date from the article page
-            published_at = None
-            try:
-                res_pub = requests.get(href, headers=headers, timeout=30)
-                if res_pub.status_code == 200:
-                    pub_soup = BeautifulSoup(res_pub.text, "lxml")
-                    published_at = extract_published_at(pub_soup)
-            except Exception:
-                pass
+            published_at = extract_published_at(article_soup) if article_soup else None
 
             articles.append({
                 "title": title,
